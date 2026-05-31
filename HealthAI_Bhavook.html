@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HealthAI">
+<title>HealthAI — Bhavook</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1e;--surface:#111827;--surface2:#1a2235;--border:rgba(255,255,255,0.08);--accent:#22d3a0;--accent2:#f59e0b;--danger:#f87171;--text:#f1f5f9;--muted:#64748b;--user-bubble:#1e3a5f;--ai-bubble:#1a2235;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto;}
+.header{padding:16px 20px 12px;background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:12px;}
+.header-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#22d3a0,#3b82f6);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.header-info{flex:1;}
+.header-name{font-family:'DM Serif Display',serif;font-size:17px;}
+.header-status{font-size:11px;color:var(--accent);display:flex;align-items:center;gap:4px;margin-top:1px;}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.header-btn{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0;}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.tab{flex:1;padding:10px 2px;text-align:center;font-size:10px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;letter-spacing:0.02em;text-transform:uppercase;}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.view{display:none;flex:1;overflow:hidden;flex-direction:column;}
+.view.active{display:flex;}
+
+/* CHAT */
+.messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+.messages::-webkit-scrollbar{display:none;}
+.msg{display:flex;gap:8px;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse;}
+.msg-avatar{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px;}
+.msg.ai .msg-avatar{background:linear-gradient(135deg,#22d3a0,#3b82f6);}
+.msg.user .msg-avatar{background:var(--user-bubble);}
+.msg-bubble{max-width:78%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;word-break:break-word;}
+.msg.ai .msg-bubble{background:var(--ai-bubble);border:1px solid var(--border);border-top-left-radius:4px;}
+.msg.user .msg-bubble{background:var(--user-bubble);border-top-right-radius:4px;}
+.msg-time{font-size:10px;color:var(--muted);margin-top:4px;}
+.msg.user .msg-time{text-align:right;}
+.quick-chips{padding:8px 16px;display:flex;gap:8px;overflow-x:auto;flex-shrink:0;}
+.quick-chips::-webkit-scrollbar{display:none;}
+.chip{white-space:nowrap;padding:6px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);font-size:12px;color:var(--text);cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.chip:active{background:var(--accent);color:#000;}
+.input-area{padding:10px 14px 24px;background:var(--bg);border-top:1px solid var(--border);flex-shrink:0;display:flex;gap:10px;align-items:flex-end;}
+.input-wrap{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:10px 14px;display:flex;align-items:flex-end;}
+textarea{flex:1;background:transparent;border:none;outline:none;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);resize:none;max-height:100px;min-height:20px;line-height:1.4;}
+textarea::placeholder{color:var(--muted);}
+.send-btn{width:42px;height:42px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#000;font-size:18px;font-weight:bold;transition:transform 0.15s,opacity 0.15s;}
+.send-btn:active{transform:scale(0.92);}
+.send-btn:disabled{opacity:0.4;}
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0;}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bounce 1.2s infinite;}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* DASHBOARD */
+.dashboard{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.dashboard::-webkit-scrollbar{display:none;}
+.dash-greeting{background:linear-gradient(135deg,#0d2137,#0d3320);border:1px solid rgba(34,211,160,0.2);border-radius:16px;padding:18px;}
+.dash-greeting h2{font-family:'DM Serif Display',serif;font-size:22px;}
+.dash-greeting p{font-size:13px;color:#94a3b8;margin-top:4px;}
+.dash-date{font-size:11px;color:var(--accent);margin-top:8px;font-weight:500;}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.metric-card.wide{grid-column:1/-1;}
+.metric-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;}
+.metric-value{font-size:24px;font-weight:600;}
+.metric-value.warn{color:var(--accent2);}
+.metric-value.bad{color:var(--danger);}
+.metric-value.ok{color:var(--accent);}
+.metric-unit{font-size:12px;color:var(--muted);font-weight:400;margin-left:3px;}
+.metric-ref{font-size:10px;color:var(--muted);margin-top:3px;}
+.metric-bar{height:4px;border-radius:2px;background:rgba(255,255,255,0.08);margin-top:8px;overflow:hidden;}
+.metric-bar-fill{height:100%;border-radius:2px;}
+.section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);padding:4px 0;}
+.todo-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.todo-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border);cursor:pointer;}
+.todo-item:last-child{border-bottom:none;}
+.todo-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all 0.2s;}
+.todo-check.done{background:var(--accent);border-color:var(--accent);color:#000;}
+.todo-text{font-size:13px;color:var(--text);line-height:1.4;flex:1;}
+.todo-text.done{text-decoration:line-through;color:var(--muted);}
+.todo-badge{font-size:10px;padding:2px 7px;border-radius:10px;flex-shrink:0;white-space:nowrap;}
+.todo-badge.urgent{background:rgba(248,113,113,0.15);color:var(--danger);}
+.todo-badge.soon{background:rgba(245,158,11,0.15);color:var(--accent2);}
+.rules-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.rule-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border);font-size:13px;}
+.rule-item:last-child{border-bottom:none;}
+
+/* LOG */
+.log-view{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.log-view::-webkit-scrollbar{display:none;}
+.log-input-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.log-input-card h3{font-size:14px;font-weight:600;margin-bottom:12px;}
+.log-row{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+.log-chip{padding:7px 13px;border-radius:20px;font-size:12px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.2s;}
+.log-chip.selected{background:rgba(34,211,160,0.15);border-color:var(--accent);color:var(--accent);}
+.log-chip.selected-bad{background:rgba(248,113,113,0.15);border-color:var(--danger);color:var(--danger);}
+.log-save-btn{width:100%;padding:11px;border-radius:12px;background:var(--accent);border:none;color:#000;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.log-save-btn:disabled{opacity:0.5;}
+.log-entry{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.log-entry-date{font-size:11px;color:var(--accent);margin-bottom:6px;font-weight:500;display:flex;align-items:center;justify-content:space-between;}
+.log-entry-text{font-size:13px;color:var(--text);line-height:1.5;}
+.log-entry-note{font-size:13px;color:#cbd5e1;line-height:1.5;margin-top:6px;padding:8px 10px;background:rgba(255,255,255,0.04);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;font-style:italic;}
+.log-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.log-tag{font-size:10px;padding:2px 8px;border-radius:8px;}
+.tag-green{background:rgba(34,211,160,0.12);color:var(--accent);}
+.tag-red{background:rgba(248,113,113,0.12);color:var(--danger);}
+.tag-yellow{background:rgba(245,158,11,0.12);color:var(--accent2);}
+.tag-blue{background:rgba(59,130,246,0.12);color:#60a5fa;}
+.misc-note-wrap{position:relative;margin-bottom:2px;}
+.misc-textarea{width:100%;padding:11px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.5;resize:none;outline:none;min-height:80px;transition:border-color 0.2s;}
+.misc-textarea:focus{border-color:var(--accent);}
+.misc-textarea::placeholder{color:var(--muted);font-size:12px;}
+.misc-char-count{text-align:right;font-size:10px;color:var(--muted);margin-top:4px;}
+.sync-badge{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:600;}
+.sync-badge.synced{background:rgba(34,211,160,0.15);color:var(--accent);}
+.sync-badge.pending{background:rgba(245,158,11,0.15);color:var(--accent2);}
+.sync-badge.failed{background:rgba(248,113,113,0.15);color:var(--danger);}
+.install-banner{background:linear-gradient(135deg,#1a2235,#0d2137);border:1px solid rgba(34,211,160,0.25);border-radius:14px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;}
+.install-banner-icon{font-size:28px;flex-shrink:0;}
+.install-banner-text h3{font-size:14px;font-weight:600;}
+.install-banner-text p{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;}
+
+/* NOTIFICATIONS */
+.notif-view{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.notif-view::-webkit-scrollbar{display:none;}
+.notif-header-card{background:linear-gradient(135deg,#0d2137,#1a1035);border:1px solid rgba(34,211,160,0.2);border-radius:16px;padding:16px;}
+.notif-header-card h2{font-family:'DM Serif Display',serif;font-size:18px;margin-bottom:4px;}
+.notif-header-card p{font-size:12px;color:var(--muted);line-height:1.5;}
+.notif-add-btn{width:100%;padding:12px;border-radius:12px;background:var(--accent);border:none;color:#000;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.notif-list{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.notif-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--border);}
+.notif-item:last-child{border-bottom:none;}
+.notif-item-emoji{font-size:20px;flex-shrink:0;width:36px;height:36px;background:var(--surface2);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.notif-item-left{flex:1;min-width:0;}
+.notif-item-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.notif-item-time{font-size:11px;color:var(--accent);margin-top:2px;}
+.notif-item-days{font-size:10px;color:var(--muted);margin-top:1px;}
+.notif-actions{display:flex;gap:6px;flex-shrink:0;}
+.notif-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:13px;}
+.toggle-switch{position:relative;width:40px;height:22px;flex-shrink:0;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--surface2);border:1px solid var(--border);border-radius:22px;transition:0.3s;}
+.toggle-slider:before{content:'';position:absolute;height:16px;width:16px;left:2px;bottom:2px;background:var(--muted);border-radius:50%;transition:0.3s;}
+input:checked+.toggle-slider{background:var(--accent);border-color:var(--accent);}
+input:checked+.toggle-slider:before{transform:translateX(18px);background:#000;}
+
+/* SETTINGS TAB */
+.settings-view{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
+.settings-view::-webkit-scrollbar{display:none;}
+.settings-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.settings-header{padding:14px;border-bottom:1px solid var(--border);}
+.settings-header h3{font-size:14px;font-weight:600;}
+.settings-header p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4;}
+.settings-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-icon{font-size:20px;width:36px;height:36px;background:var(--surface2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.settings-row-info{flex:1;}
+.settings-row-title{font-size:13px;font-weight:500;color:var(--text);}
+.settings-row-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.settings-input{width:100%;padding:11px 14px;background:#0d1526;border:1.5px solid rgba(255,255,255,0.2);border-radius:10px;color:#f1f5f9;font-family:'DM Sans',sans-serif;font-size:13px;outline:none;margin-top:8px;-webkit-appearance:none;appearance:none;}
+.settings-input::placeholder{color:#64748b;}
+.settings-input:focus{border-color:var(--accent);background:#0d1526;}
+.settings-input.valid{border-color:var(--accent);}
+.settings-input.invalid{border-color:var(--danger);}
+.settings-btn{padding:8px 16px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:opacity 0.2s;}
+.settings-btn.primary{background:var(--accent);color:#000;}
+.settings-btn.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.settings-btn.danger{background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.3);}
+.sync-status-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.sync-status-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.sync-status-row:last-child{margin-bottom:0;}
+.sync-status-label{font-size:12px;color:var(--muted);}
+.sync-status-val{font-size:12px;font-weight:600;color:var(--text);}
+.sheet-link{font-size:12px;color:var(--accent);text-decoration:none;display:flex;align-items:center;gap:4px;}
+.big-sync-btn{width:100%;padding:13px;border-radius:12px;background:linear-gradient(135deg,#1a6b4a,#1a3a6b);border:1px solid rgba(34,211,160,0.3);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.big-sync-btn:active{opacity:0.8;}
+/* SIMPLE SETTINGS CARDS */
+.scard{background:var(--surface);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;}
+.scard-icon{font-size:22px;margin-bottom:6px;}
+.scard-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.scard-sub{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+.scard-badge{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(248,113,113,0.15);color:var(--danger);font-weight:600;}
+.scard-badge.ok{background:rgba(34,211,160,0.15);color:var(--accent);}
+.scard-input{display:block;width:100%;padding:14px 16px;background:#071020;border:2px solid rgba(255,255,255,0.3);border-radius:12px;color:#ffffff;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;margin-bottom:12px;-webkit-appearance:none;appearance:none;box-sizing:border-box;min-height:50px;}
+.scard-input::placeholder{color:#4a6080;}
+.scard-input:focus{border-color:var(--accent);background:#071020;}
+.scard-input.valid{border-color:var(--accent);}
+.scard-input.invalid{border-color:var(--danger);}
+.scard-btns{display:flex;gap:8px;}
+.sbtn{flex:1;padding:11px 6px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;}
+.sbtn:active{opacity:0.7;}
+.sbtn-primary{background:var(--accent);color:#000;}
+.sbtn-secondary{background:var(--surface2);color:var(--text);border:1px solid rgba(255,255,255,0.12);}
+.sbtn-danger{background:rgba(248,113,113,0.15);color:var(--danger);border:1px solid rgba(248,113,113,0.25);}
+.sstep{display:flex;align-items:flex-start;gap:10px;margin-bottom:9px;font-size:12px;color:var(--text);line-height:1.5;}
+.sstep:last-child{margin-bottom:0;}
+.sstep-n{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#000;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.sstat{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.sstat:last-child{border-bottom:none;}
+.sstat span:first-child{color:var(--muted);}
+.sstat span:last-child{font-weight:600;color:var(--text);}
+.step-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.step-card h3{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--accent);}
+.step-item{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start;}
+.step-item:last-child{margin-bottom:0;}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#000;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.step-text{font-size:12px;color:var(--text);line-height:1.5;flex:1;}
+.step-text a{color:var(--accent);}
+.step-text code{background:var(--surface2);padding:1px 5px;border-radius:4px;font-size:11px;font-family:monospace;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.hidden{display:none;}
+.modal{background:var(--surface);border-radius:20px 20px 0 0;padding:20px;width:100%;max-width:480px;max-height:85vh;overflow-y:auto;}
+.modal::-webkit-scrollbar{display:none;}
+.modal-handle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:18px;margin-bottom:16px;}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);margin-bottom:6px;display:block;}
+.form-input{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;}
+.form-input:focus{border-color:var(--accent);}
+.emoji-picker{display:flex;flex-wrap:wrap;gap:8px;}
+.emoji-opt{width:38px;height:38px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:all 0.2s;}
+.emoji-opt.selected{background:rgba(34,211,160,0.15);border-color:var(--accent);}
+.days-picker{display:flex;gap:6px;}
+.day-opt{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);transition:all 0.2s;}
+.day-opt.selected{background:rgba(34,211,160,0.15);border-color:var(--accent);color:var(--accent);}
+.modal-actions{display:flex;gap:10px;margin-top:16px;}
+.btn-primary{flex:1;padding:12px;border-radius:12px;background:var(--accent);border:none;color:#000;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;}
+.btn-secondary{flex:1;padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-weight:500;font-size:14px;cursor:pointer;}
+
+/* IN-APP ALERT */
+.in-app-alert{position:fixed;top:0;left:50%;transform:translateX(-50%);max-width:480px;width:100%;z-index:200;padding:12px 16px;pointer-events:none;}
+.alert-toast{background:linear-gradient(135deg,#1a2235,#0d2137);border:1px solid rgba(34,211,160,0.3);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,0.5);animation:slideDown 0.4s ease;pointer-events:all;}
+.alert-toast.hiding{animation:slideUp 0.4s ease forwards;}
+@keyframes slideDown{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-20px)}}
+.alert-emoji{font-size:24px;flex-shrink:0;}
+.alert-content{flex:1;}
+.alert-title{font-size:13px;font-weight:600;color:var(--text);}
+.alert-body{font-size:12px;color:var(--muted);margin-top:2px;}
+.alert-open-btn{font-size:11px;color:var(--accent);cursor:pointer;margin-top:4px;font-weight:600;}
+.alert-dismiss{font-size:18px;color:var(--muted);cursor:pointer;padding:4px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 16px;font-size:13px;z-index:300;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4);animation:fadeUp 0.3s ease;}
+.toast.success{border-color:var(--accent);color:var(--accent);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+.toast.info{border-color:var(--accent2);color:var(--accent2);}
+.import-banner{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;}
+.import-banner-icon{font-size:24px;}
+.import-banner-text{flex:1;}
+.import-banner-text h3{font-size:13px;font-weight:600;}
+.import-banner-text p{font-size:11px;color:var(--muted);margin-top:2px;}
+.import-banner-arrow{color:var(--muted);font-size:16px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-avatar">🩺</div>
+    <div class="header-info">
+      <div class="header-name">HealthAI</div>
+      <div class="header-status"><span class="status-dot"></span><span id="syncStatusText">Your personal health coach</span></div>
+    </div>
+    <div class="header-btn" onclick="showProfile()">👤</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('chat',this)">💬 Chat</div>
+    <div class="tab" onclick="switchTab('dash',this)">📊 Dash</div>
+    <div class="tab" onclick="switchTab('log',this)">📓 Log</div>
+    <div class="tab" onclick="switchTab('notif',this)">🔔 Alerts</div>
+    <div class="tab" onclick="switchTab('settings',this)">⚙️ Sync</div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="view active" id="view-chat">
+    <div class="messages" id="messages">
+      <div class="msg ai">
+        <div class="msg-avatar">🩺</div>
+        <div>
+          <div class="msg-bubble">Namaste Bhavook 🙏<br><br>I'm your personal health AI, powered by Grok. I know your full medical history — NAFLD Grade II-III, elevated CRP (13.28), borderline glucose, and your food intolerances.<br><br>To start chatting, add your free Grok API key in the ⚙️ Sync tab. Takes 2 minutes at console.x.ai.<br><br>You can also use the 📓 Log tab right now to record your day — it syncs to Google Sheets automatically.</div>
+          <div class="msg-time">Now</div>
+        </div>
+      </div>
+    </div>
+    <div class="quick-chips">
+      <div class="chip" onclick="sendChip('Daily update')">📋 Daily update</div>
+      <div class="chip" onclick="sendChip('I exercised today for 40 minutes')">🏃 Exercised</div>
+      <div class="chip" onclick="sendChip('I had dairy today accidentally')">⚠️ Had dairy</div>
+      <div class="chip" onclick="sendChip('I slept well last night')">😴 Good sleep</div>
+      <div class="chip" onclick="sendChip('What should I eat today?')">🥗 What to eat</div>
+      <div class="chip" onclick="sendChip('My CRP is still high, what more can I do?')">🔴 CRP help</div>
+      <div class="chip" onclick="sendChip('Weekly health review — what should I focus on this week?')">📅 Weekly review</div>
+      <div class="chip" onclick="sendChip('Analyse my recent logs from Google Sheets and give me a summary')">📊 Analyse my logs</div>
+    </div>
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="userInput" placeholder="Message your health AI..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      </div>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">↑</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="view" id="view-dash">
+    <div class="dashboard">
+      <div class="dash-greeting">
+        <h2>Your Health Snapshot</h2>
+        <p>Based on your April 2026 reports.</p>
+        <div class="dash-date" id="dashDate"></div>
+      </div>
+      <div class="section-title">Key Markers — April 2026</div>
+      <div class="metrics-grid">
+        <div class="metric-card"><div class="metric-label">HS-CRP</div><div class="metric-value bad">13.28<span class="metric-unit">mg/L</span></div><div class="metric-ref">Target: &lt;3.0 mg/L</div><div class="metric-bar"><div class="metric-bar-fill" style="width:90%;background:#f87171"></div></div></div>
+        <div class="metric-card"><div class="metric-label">Fasting Glucose</div><div class="metric-value warn">101.3<span class="metric-unit">mg/dL</span></div><div class="metric-ref">Target: &lt;95 mg/dL</div><div class="metric-bar"><div class="metric-bar-fill" style="width:60%;background:#f59e0b"></div></div></div>
+        <div class="metric-card"><div class="metric-label">LDL Cholesterol</div><div class="metric-value warn">109<span class="metric-unit">mg/dL</span></div><div class="metric-ref">Target: &lt;100 mg/dL</div><div class="metric-bar"><div class="metric-bar-fill" style="width:65%;background:#f59e0b"></div></div></div>
+        <div class="metric-card"><div class="metric-label">Liver Stiffness</div><div class="metric-value ok">2.9<span class="metric-unit">kPa</span></div><div class="metric-ref">No fibrosis ✓</div><div class="metric-bar"><div class="metric-bar-fill" style="width:18%;background:#22d3a0"></div></div></div>
+        <div class="metric-card wide"><div class="metric-label">FibroScan CAP (Liver Fat)</div><div class="metric-value bad">345<span class="metric-unit">dB/m</span></div><div class="metric-ref">Severe steatosis S3. Target: &lt;280 in 12 months.</div><div class="metric-bar"><div class="metric-bar-fill" style="width:85%;background:#f87171"></div></div></div>
+        <div class="metric-card"><div class="metric-label">Vitamin D</div><div class="metric-value ok">55.3<span class="metric-unit">ng/mL</span></div><div class="metric-ref">Sufficient ✓</div><div class="metric-bar"><div class="metric-bar-fill" style="width:58%;background:#22d3a0"></div></div></div>
+        <div class="metric-card"><div class="metric-label">eGFR (Kidney)</div><div class="metric-value ok">116<span class="metric-unit">mL/min</span></div><div class="metric-ref">Normal ✓</div><div class="metric-bar"><div class="metric-bar-fill" style="width:75%;background:#22d3a0"></div></div></div>
+        <div class="metric-card"><div class="metric-label">HbA1c</div><div class="metric-value ok">4.3<span class="metric-unit">%</span></div><div class="metric-ref">Hb electrophoresis pending</div><div class="metric-bar"><div class="metric-bar-fill" style="width:25%;background:#22d3a0"></div></div></div>
+        <div class="metric-card"><div class="metric-label">Troponin I</div><div class="metric-value ok">2.58<span class="metric-unit">pg/mL</span></div><div class="metric-ref">Low cardiac risk ✓</div><div class="metric-bar"><div class="metric-bar-fill" style="width:15%;background:#22d3a0"></div></div></div>
+      </div>
+      <div class="section-title">Pending Tests</div>
+      <div class="todo-card">
+        <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-check"></div><div class="todo-text">Hemoglobin Electrophoresis</div><span class="todo-badge urgent">Urgent</span></div>
+        <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-check"></div><div class="todo-text">Repeat CRP test (due ~May 9)</div><span class="todo-badge urgent">Due soon</span></div>
+        <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-check"></div><div class="todo-text">OGTT (Oral Glucose Tolerance Test)</div><span class="todo-badge soon">Soon</span></div>
+        <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-check"></div><div class="todo-text">Stool routine + H. Pylori breath test</div><span class="todo-badge soon">Soon</span></div>
+        <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-check"></div><div class="todo-text">Repeat Lipid + Glucose (Jul 2026)</div><span class="todo-badge soon">Jul 2026</span></div>
+        <div class="todo-item" onclick="toggleTodo(this)"><div class="todo-check"></div><div class="todo-text">FibroScan + Ultrasound repeat (Apr 2027)</div><span class="todo-badge soon">Apr 2027</span></div>
+      </div>
+      <div class="section-title">Daily Non-Negotiables</div>
+      <div class="rules-card">
+        <div class="rule-item">🚫 No dairy — milk, curd, paneer, lassi, butter</div>
+        <div class="rule-item">⏰ No food after 10:45 PM</div>
+        <div class="rule-item">🏃 Exercise 40 min every morning</div>
+        <div class="rule-item">😴 In bed by 11:30 PM</div>
+        <div class="rule-item">🥗 Carry or plan lunch 4 days/week</div>
+        <div class="rule-item">💧 2+ litres water daily</div>
+        <div class="rule-item">🚫 No oats, barley, peanuts, potato, spinach</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="view" id="view-log">
+    <div class="log-view">
+      <div class="log-input-card">
+        <h3>📝 Log Today</h3>
+        <div class="section-title" style="margin-bottom:6px">Exercise Done?</div>
+        <div class="log-row">
+          <div class="log-chip" onclick="toggleChip(this,'good')">🏃 Cardio walk</div>
+          <div class="log-chip" onclick="toggleChip(this,'good')">💪 Resistance</div>
+          <div class="log-chip" onclick="toggleChip(this,'good')">🧘 Yoga/stretch</div>
+          <div class="log-chip" onclick="toggleChip(this,'bad')">❌ No exercise</div>
+        </div>
+        <div class="section-title" style="margin-bottom:6px;margin-top:10px">Sleep Last Night</div>
+        <div class="log-row">
+          <div class="log-chip" onclick="toggleChip(this,'bad')">😔 Under 6 hrs</div>
+          <div class="log-chip" onclick="toggleChip(this,'neutral')">🌙 6–7 hrs</div>
+          <div class="log-chip" onclick="toggleChip(this,'good')">✨ 7+ hrs</div>
+          <div class="log-chip" onclick="toggleChip(this,'bad')">⏰ Slept after 12:30</div>
+        </div>
+        <div class="section-title" style="margin-bottom:6px;margin-top:10px">Food — Red Flags</div>
+        <div class="log-row">
+          <div class="log-chip" onclick="toggleChip(this,'bad')">🥛 Had dairy</div>
+          <div class="log-chip" onclick="toggleChip(this,'bad')">🍟 Fried food</div>
+          <div class="log-chip" onclick="toggleChip(this,'bad')">🌙 Ate after 11 PM</div>
+          <div class="log-chip" onclick="toggleChip(this,'bad')">🥜 Peanut/oats/potato</div>
+        </div>
+        <div class="section-title" style="margin-bottom:6px;margin-top:10px">Food — Green Flags</div>
+        <div class="log-row">
+          <div class="log-chip" onclick="toggleChip(this,'good')">🐟 Had fish/eggs</div>
+          <div class="log-chip" onclick="toggleChip(this,'good')">🥗 Carried lunch</div>
+          <div class="log-chip" onclick="toggleChip(this,'good')">💊 Omega-3 + curcumin</div>
+          <div class="log-chip" onclick="toggleChip(this,'good')">💧 2L+ water</div>
+        </div>
+        <div class="section-title" style="margin-bottom:6px;margin-top:10px">How do you feel?</div>
+        <div class="log-row">
+          <div class="log-chip" onclick="toggleChip(this,'good')">⚡ Energetic</div>
+          <div class="log-chip" onclick="toggleChip(this,'neutral')">😐 Average</div>
+          <div class="log-chip" onclick="toggleChip(this,'bad')">😴 Fatigued</div>
+          <div class="log-chip" onclick="toggleChip(this,'bad')">🤢 Bloated/acidity</div>
+        </div>
+        <div class="section-title" style="margin-bottom:6px;margin-top:10px">📝 Anything else? (Optional)</div>
+        <div class="misc-note-wrap">
+          <textarea id="miscNote" class="misc-textarea" placeholder="New symptom, test result, what you ate, stress, body pain, medication... anything important.&#10;e.g. &quot;Had acidity after lunch&quot; or &quot;CRP result today is 8.5&quot;" rows="3"></textarea>
+          <div class="misc-char-count" id="miscCharCount">0 / 500</div>
+        </div>
+        <button class="log-save-btn" id="logSaveBtn" onclick="saveLog()">✓ Save &amp; Sync to Google Sheets</button>
+      </div>
+      <div class="section-title">Recent Logs</div>
+      <div id="logEntries">
+        <div class="log-entry">
+          <div class="log-entry-date">Day 1 — Health journey begins <span class="sync-badge synced">✓ Baseline set</span></div>
+          <div class="log-entry-text">Full medical analysis completed. Routine designed for NAFLD reversal and CRP reduction.</div>
+          <div class="log-tags"><span class="log-tag tag-yellow">CRP: 13.28 mg/L</span><span class="log-tag tag-yellow">CAP: 345 dB/m</span><span class="log-tag tag-green">No fibrosis ✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS -->
+  <div class="view" id="view-notif">
+    <div class="notif-view">
+      <div class="notif-header-card">
+        <h2>🔔 Reminders</h2>
+        <p>In-app alerts when app is open. Use "Set on iPhone" to create native reminders that work when app is closed.</p>
+      </div>
+      <button class="notif-add-btn" onclick="openAddModal()">＋ Add New Reminder</button>
+      <div class="import-banner" onclick="exportToiPhone()">
+        <div class="import-banner-icon">📲</div>
+        <div class="import-banner-text">
+          <h3>Set All on iPhone Reminders</h3>
+          <p>Share active reminders to iPhone Reminders app</p>
+        </div>
+        <div class="import-banner-arrow">›</div>
+      </div>
+      <div class="section-title">Active Reminders</div>
+      <div class="notif-list" id="notifList"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS / SYNC -->
+  <div class="view" id="view-settings">
+    <div class="settings-view">
+
+      <!-- GROK API KEY -->
+      <div class="scard">
+        <div class="scard-icon">⚡</div>
+        <div class="scard-title">Grok AI Key <span class="scard-badge" id="grokBadge">Not set</span></div>
+        <div class="scard-sub">Free — get it from <strong>console.x.ai</strong> → API Keys → Create</div>
+        <input class="scard-input" id="grokKeyInput" type="text" placeholder="Paste your key here:  xai-abc123..." oninput="validateGrokKey()">
+        <div class="scard-btns">
+          <button class="sbtn sbtn-primary" onclick="saveGrokKey()">💾 Save</button>
+          <button class="sbtn sbtn-secondary" onclick="testGrokKey()">🔌 Test</button>
+          <button class="sbtn sbtn-danger" onclick="clearGrokKey()">🗑 Clear</button>
+        </div>
+      </div>
+
+
+      <div class="scard">
+        <div class="scard-title">⚡ How to get Grok API Key FREE</div>
+        <div class="sstep"><span class="sstep-n">1</span><span>Go to <a href="https://console.x.ai" target="_blank" style="color:var(--accent)">console.x.ai</a> → sign in with X account</span></div>
+        <div class="sstep"><span class="sstep-n">2</span><span>Tap <strong>API Keys</strong> → <strong>Create API Key</strong> → name it HealthAI</span></div>
+        <div class="sstep"><span class="sstep-n">3</span><span>Copy the key (starts with <code style="background:var(--surface2);padding:1px 5px;border-radius:4px">xai-</code>) — only shown once</span></div>
+        <div class="sstep"><span class="sstep-n">4</span><span>Paste in the field above → Save → Test</span></div>
+        <div class="sstep"><span class="sstep-n">5</span><span>In console.x.ai → <strong>Settings → Data Sharing</strong> → enrol for $150/month free credits</span></div>
+      </div>
+
+      <!-- GOOGLE SHEETS KEY -->
+      <div class="scard">
+        <div class="scard-icon">🔑</div>
+        <div class="scard-title">Google Sheets Key <span class="scard-badge" id="sheetsBadge">Not set</span></div>
+        <div class="scard-sub">Lets the app write your logs to Google Sheets automatically (free)</div>
+        <a href="https://docs.google.com/spreadsheets/d/1vIk9ZNj-Qym0kBxUJeJPsBH5l8QCol5T-FCJncXJxNQ/edit" target="_blank" style="display:inline-block;font-size:12px;color:var(--accent);margin-bottom:8px;">📎 Open your Health Sheet ↗</a>
+        <input class="scard-input" id="apiKeyInput" type="text" placeholder="Paste your key here:  AIzaSy-abc123..." oninput="validateApiKey()">
+        <div class="scard-btns">
+          <button class="sbtn sbtn-primary" onclick="saveApiKey()">💾 Save</button>
+          <button class="sbtn sbtn-secondary" onclick="testConnection()">🔌 Test</button>
+          <button class="sbtn sbtn-danger" onclick="clearApiKey()">🗑 Clear</button>
+        </div>
+      </div>
+
+      <div class="scard">
+        <div class="scard-title">📋 How to get Google Sheets API Key FREE</div>
+        <div class="sstep"><span class="sstep-n">1</span><span>Go to <a href="https://console.cloud.google.com" target="_blank" style="color:var(--accent)">console.cloud.google.com</a> → sign in</span></div>
+        <div class="sstep"><span class="sstep-n">2</span><span><strong>Create Project</strong> → name it HealthAI → Create</span></div>
+        <div class="sstep"><span class="sstep-n">3</span><span><strong>APIs & Services → Enable APIs</strong> → search Google Sheets API → Enable</span></div>
+        <div class="sstep"><span class="sstep-n">4</span><span><strong>Credentials → Create Credentials → API Key</strong> → copy it</span></div>
+        <div class="sstep"><span class="sstep-n">5</span><span><strong>Restrict Key</strong> → select Google Sheets API only → Save</span></div>
+        <div class="sstep"><span class="sstep-n">6</span><span>Paste above → Save → Test</span></div>
+      </div>
+
+      <!-- STATUS -->
+      <div class="scard">
+        <div class="scard-title">📊 Status</div>
+        <div class="sstat"><span>Grok AI</span><span id="statusGrokKey" style="color:var(--danger)">Not set</span></div>
+        <div class="sstat"><span>Google Sheets</span><span id="statusApiKey" style="color:var(--danger)">Not set</span></div>
+        <div class="sstat"><span>Last Sync</span><span id="statusLastSync">Never</span></div>
+        <div class="sstat"><span>Rows Synced</span><span id="statusRowCount">0</span></div>
+        <div class="sstat"><span>Pending</span><span id="statusPending">0</span></div>
+      </div>
+
+      <button class="big-sync-btn" onclick="syncPendingLogs()">🔄 Sync All Pending Logs Now</button>
+
+      <!-- ANALYSIS -->
+      <div class="scard">
+        <div class="scard-title">🤖 Ask AI to Analyse My Logs</div>
+        <div class="scard-sub" style="margin-bottom:10px">Sends your log data to Grok for health trend analysis</div>
+        <button class="sbtn sbtn-primary" style="width:100%;margin-bottom:6px;padding:11px" onclick="askClaudeAnalysis()">📊 Analyse my recent logs</button>
+        <button class="sbtn sbtn-secondary" style="width:100%;margin-bottom:6px;padding:11px" onclick="askClaudeWeekly()">📅 Weekly health summary</button>
+        <button class="sbtn sbtn-secondary" style="width:100%;padding:11px" onclick="askClaudeTrends()">📈 Show trends &amp; patterns</button>
+      </div>
+
+      <div class="scard" style="background:linear-gradient(135deg,#1a2235,#0d2137);border-color:rgba(34,211,160,0.2)">
+        <div class="scard-title">📱 Install as iPhone App</div>
+        <div class="scard-sub">Safari → tap Share button → "Add to Home Screen" → Add. App icon appears on your home screen.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- IN-APP ALERT -->
+<div class="in-app-alert" id="alertContainer" style="display:none">
+  <div class="alert-toast" id="alertToast">
+    <div class="alert-emoji" id="alertEmoji">🔔</div>
+    <div class="alert-content">
+      <div class="alert-title" id="alertTitle">Reminder</div>
+      <div class="alert-body" id="alertBody"></div>
+      <div class="alert-open-btn" onclick="dismissAlert();switchTab('chat',document.querySelectorAll('.tab')[0])">Open Chat →</div>
+    </div>
+    <div class="alert-dismiss" onclick="dismissAlert()">✕</div>
+  </div>
+</div>
+
+<!-- NOTIFICATION MODAL -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modalTitle">Add Reminder</div>
+    <div class="form-group"><label class="form-label">Title</label><input class="form-input" id="notifTitle" type="text" placeholder="e.g. Take supplements"></div>
+    <div class="form-group"><label class="form-label">Message</label><input class="form-input" id="notifMsg" type="text" placeholder="e.g. Omega-3 2g + Curcumin now"></div>
+    <div class="form-group"><label class="form-label">Time</label><input class="form-input" id="notifTime" type="time"></div>
+    <div class="form-group">
+      <label class="form-label">Icon</label>
+      <div class="emoji-picker" id="emojiPicker">
+        <div class="emoji-opt selected" onclick="selectEmoji(this,'🏃')">🏃</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'🥗')">🥗</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'💊')">💊</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'💧')">💧</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'😴')">😴</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'⏰')">⏰</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'🚫')">🚫</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'🍽️')">🍽️</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'🥛')">🥛</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'☕')">☕</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'🏥')">🏥</div>
+        <div class="emoji-opt" onclick="selectEmoji(this,'❤️')">❤️</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Repeat on</label>
+      <div class="days-picker">
+        <div class="day-opt selected" onclick="toggleDay(this,'Mon')">M</div>
+        <div class="day-opt selected" onclick="toggleDay(this,'Tue')">T</div>
+        <div class="day-opt selected" onclick="toggleDay(this,'Wed')">W</div>
+        <div class="day-opt selected" onclick="toggleDay(this,'Thu')">T</div>
+        <div class="day-opt selected" onclick="toggleDay(this,'Fri')">F</div>
+        <div class="day-opt selected" onclick="toggleDay(this,'Sat')">S</div>
+        <div class="day-opt selected" onclick="toggleDay(this,'Sun')">S</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="saveReminder()">Save Reminder</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════
+   CONFIGURATION
+════════════════════════════════════ */
+const SHEET_ID = '1vIk9ZNj-Qym0kBxUJeJPsBH5l8QCol5T-FCJncXJxNQ';
+const SHEET_NAME = 'Daily Logs';
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+
+/* ════════════════════════════════════
+   SYSTEM PROMPT
+════════════════════════════════════ */
+const SYSTEM_PROMPT = `You are a personal health AI for Bhavook Chauhaan, 43-year-old male advocate, Noida, India. Works 9AM-10PM, currently sleeps 12:30AM (target: 11:30PM), wakes 7AM.
+
+MEDICAL HISTORY (April 2026):
+- Fatty Liver NAFLD Grade II-III. FibroScan: CAP 345 dB/m (severe steatosis S3), E=2.9 kPa (no fibrosis). Liver size 12.9cm (normalized from 15.5cm Nov 2024).
+- HS-CRP 13.28 mg/L (Thyrocare Apr 11), 9.01 mg/L (Apollo Apr 14). Persistently elevated.
+- LDL 109 mg/dL (target <100). Total cholesterol 167. Triglycerides 102. HDL 47.
+- Fasting glucose 101.3 mg/dL (borderline prediabetes). HbA1c 4.3% — hemoglobin electrophoresis pending.
+- Eosinophils 7.4% (elevated). Liver enzymes NORMAL (SGPT 30.8, SGOT 18, GGT 14.6).
+- Vitamin D 55.3, B12 637, Thyroid normal, Kidneys normal (eGFR 116), NCCT KUB clear. Troponin 2.58 (low risk). PSA 0.65.
+- Google Sheet with daily logs: https://docs.google.com/spreadsheets/d/1vIk9ZNj-Qym0kBxUJeJPsBH5l8QCol5T-FCJncXJxNQ/edit
+
+FOOD INTOLERANCES (IgG) ELEVATED — eliminate: Cow milk, Casein, Oats, Barley, Peanut, Potato, Spinach, Cashew, Pistachio, Sunflower seed, Orange, Soya, Cola nut, Amaranth, Baker's yeast.
+
+PENDING TESTS: Hemoglobin electrophoresis (urgent), OGTT, stool+H.pylori, repeat CRP (~May 9), lipid panel (Jul 2026), FibroScan (Apr 2027).
+
+DAILY ROUTINE TARGETS: Wake 7AM, exercise 40 min (cardio Mon/Wed/Fri/Sat, resistance Tue/Thu). Breakfast 8AM: eggs/moong+millet+fruit+black coffee. Desk snack 11:30AM. Lunch 1:30PM: rice+dal+protein, no potato/dairy/fried. 5PM: snack+omega-3 2g+curcumin. Light dinner by 10:30PM. NO FOOD AFTER 10:45PM. Bed 11:30PM.
+
+GOOGLE SHEETS: When asked to analyse logs, tell the user you can access their Google Sheet at the link above via the Google Drive connector in Claude.ai. Encourage them to ask for log analysis in the main Claude.ai chat where the connector is active.
+
+YOUR ROLE: Daily health coach. Warm, practical, brief. 2-4 short paragraphs max. Acknowledge wins, flag violations, suggest one correction. Remind about pending tests. Compare new test results with previous values.`;
+
+/* ════════════════════════════════════
+   CHAT
+════════════════════════════════════ */
+let history = [];
+function getGrokKey(){return localStorage.getItem('healthai_grokkey')||'';}
+
+async function callClaude(msg) {
+  const grokKey = getGrokKey();
+  if(!grokKey){
+    return 'Please add your Grok API key in the ⚙️ Sync tab to enable AI chat. It is free to get — go to console.x.ai, create an account, and copy your API key.';
+  }
+  history.push({role:'user',content:msg});
+  try {
+    // Grok uses OpenAI-compatible API format
+    const messages = [{role:'system',content:SYSTEM_PROMPT}, ...history];
+    const res = await fetch('https://api.x.ai/v1/chat/completions',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':`Bearer ${grokKey}`
+      },
+      body:JSON.stringify({
+        model:'grok-3-fast',
+        max_tokens:1000,
+        messages:messages
+      })
+    });
+    const data = await res.json();
+    if(data.error) {
+      history.pop();
+      return `Grok API error: ${data.error.message}. Please check your API key in ⚙️ Sync tab.`;
+    }
+    const reply = data.choices?.[0]?.message?.content || 'Could not get response. Check your connection.';
+    history.push({role:'assistant',content:reply});
+    return reply;
+  } catch(e) { 
+    history.pop();
+    return 'Connection error. Please check your internet and try again.'; 
+  }
+}
+function getTime(){return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
+function addMsg(text,role){
+  const msgs=document.getElementById('messages');
+  const d=document.createElement('div'); d.className=`msg ${role}`;
+  d.innerHTML=`<div class="msg-avatar">${role==='ai'?'🩺':'👤'}</div><div><div class="msg-bubble">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div><div class="msg-time">${getTime()}</div></div>`;
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+}
+function showTyping(){
+  const msgs=document.getElementById('messages');
+  const d=document.createElement('div'); d.className='msg ai'; d.id='typing';
+  d.innerHTML=`<div class="msg-avatar">🩺</div><div><div class="msg-bubble"><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div></div>`;
+  msgs.appendChild(d); msgs.scrollTop=msgs.scrollHeight;
+}
+function removeTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+async function sendMessage(){
+  const inp=document.getElementById('userInput');
+  const text=inp.value.trim(); if(!text)return;
+  inp.value=''; autoResize(inp);
+  document.getElementById('sendBtn').disabled=true;
+  addMsg(text,'user'); showTyping();
+  const reply=await callClaude(text);
+  removeTyping(); addMsg(reply,'ai');
+  document.getElementById('sendBtn').disabled=false;
+}
+function sendChip(text){document.getElementById('userInput').value=text;sendMessage();}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+
+/* ════════════════════════════════════
+   TABS & MISC UI
+════════════════════════════════════ */
+function switchTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('view-'+tab).classList.add('active');
+  if(tab==='settings') updateSyncStatus();
+}
+function toggleTodo(item){
+  const c=item.querySelector('.todo-check'),t=item.querySelector('.todo-text');
+  const done=c.classList.toggle('done');
+  c.textContent=done?'✓':''; done?t.classList.add('done'):t.classList.remove('done');
+}
+function showProfile(){
+  alert('Bhavook Chauhaan\n43 yrs · Male · Advocate, Noida\n\nPriorities:\n1. Hb Electrophoresis (urgent)\n2. Repeat CRP (~May 9)\n3. Sleep by 11:30 PM\n4. Exercise every morning\n5. No food after 10:45 PM\n\nSheet: docs.google.com/spreadsheets/d/'+SHEET_ID);
+}
+
+/* ════════════════════════════════════
+   TOAST
+════════════════════════════════════ */
+let toastTimer;
+function showToast(msg,type='info'){
+  const existing=document.querySelector('.toast'); if(existing)existing.remove();
+  const t=document.createElement('div'); t.className=`toast ${type}`; t.textContent=msg;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.remove(),3000);
+}
+
+/* ════════════════════════════════════
+   GOOGLE SHEETS API
+════════════════════════════════════ */
+function getApiKey(){return localStorage.getItem('healthai_apikey')||'';}
+
+/* Show/hide API key toggle */
+function toggleVisibility(inputId, eyeEl){
+  const inp=document.getElementById(inputId);
+  if(inp.type==='text'){inp.type='password';eyeEl.textContent='👁';}
+  else{inp.type='text';eyeEl.textContent='🙈';}
+}
+
+/* Grok Key Management */
+function saveGrokKey(){
+  const inp=document.getElementById('grokKeyInput');
+  const k=inp.value.trim();
+  if(!k||k.includes('••')){showToast('Please paste your actual Grok API key','error');return;}
+  localStorage.setItem('healthai_grokkey',k);
+  showToast('✓ Grok API key saved','success');
+  updateSyncStatus();
+}
+function clearGrokKey(){
+  localStorage.removeItem('healthai_grokkey');
+  const inp=document.getElementById('grokKeyInput');
+  inp.value=''; inp.type='text'; inp.className='settings-input'; inp.focus();
+  showToast('Cleared — now paste your new Grok key','info');
+  updateSyncStatus();
+}
+function validateGrokKey(){
+  const inp=document.getElementById('grokKeyInput');
+  const v=inp.value.trim();
+  inp.className='settings-input'+(v.startsWith('xai-')&&v.length>10?' valid':v.length>0?' invalid':'');
+}
+async function testGrokKey(){
+  const key=getGrokKey();
+  if(!key){showToast('No Grok API key saved yet','error');return;}
+  showToast('Testing Grok connection...','info');
+  try{
+    const res=await fetch('https://api.x.ai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
+      body:JSON.stringify({model:'grok-3-fast',max_tokens:20,messages:[{role:'user',content:'Say OK'}]})
+    });
+    const data=await res.json();
+    if(data.choices?.[0]?.message?.content){
+      showToast('✓ Grok connected and working!','success');
+    } else {
+      showToast('✗ '+(data.error?.message||'Grok connection failed'),'error');
+    }
+  } catch(e){ showToast('✗ Network error','error'); }
+}
+function saveApiKey(){
+  const inp=document.getElementById('apiKeyInput');
+  const k=inp.value.trim();
+  if(!k||k.includes('••')){showToast('Please paste your actual Google API key','error');return;}
+  localStorage.setItem('healthai_apikey',k);
+  showToast('✓ Google API key saved','success');
+  updateSyncStatus();
+}
+function clearApiKey(){
+  localStorage.removeItem('healthai_apikey');
+  const inp=document.getElementById('apiKeyInput');
+  inp.value=''; inp.type='text'; inp.className='settings-input'; inp.focus();
+  showToast('Cleared — now paste your new Google key','info');
+  updateSyncStatus();
+}
+function validateApiKey(){
+  const inp=document.getElementById('apiKeyInput');
+  const v=inp.value.trim();
+  inp.className='settings-input'+(v.startsWith('AIza')&&v.length>20?' valid':v.length>0?' invalid':'');
+}
+
+async function ensureSheetHeaders(){
+  const key=getApiKey(); if(!key)return false;
+  const headers=[['Date','Time','Day','Exercise','Sleep','Food Flags','Food Positives','Feeling','Notes','Synced From App']];
+  const body={values:headers};
+  try{
+    // Check if sheet exists by reading it
+    const checkUrl=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_NAME+'!A1')}?key=${key}`;
+    const check=await fetch(checkUrl);
+    if(check.status===400||check.status===404){
+      // Sheet tab doesn't exist yet, create via batchUpdate
+      const createUrl=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate?key=${key}`;
+      await fetch(createUrl,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({requests:[{addSheet:{properties:{title:SHEET_NAME}}}]})});
+    }
+    // Write headers if row 1 is empty
+    const readUrl=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_NAME+'!A1')}?key=${key}`;
+    const read=await fetch(readUrl);
+    const readData=await read.json();
+    if(!readData.values||!readData.values[0]||readData.values[0][0]!=='Date'){
+      const writeUrl=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_NAME+'!A1')}:update?valueInputOption=USER_ENTERED&key=${key}`;
+      await fetch(writeUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    }
+    return true;
+  } catch(e){console.error('Header setup error',e);return false;}
+}
+
+async function appendRowToSheet(rowData){
+  const key=getApiKey();
+  if(!key) return {ok:false,reason:'no_key'};
+  const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_NAME+'!A:J')}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS&key=${key}`;
+  try{
+    const res=await fetch(url,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({values:[rowData]})
+    });
+    const data=await res.json();
+    if(data.error) return {ok:false,reason:data.error.message};
+    return {ok:true};
+  } catch(e){ return {ok:false,reason:e.message}; }
+}
+
+async function testConnection(){
+  const key=getApiKey();
+  if(!key){showToast('No API key saved yet','error');return;}
+  showToast('Testing connection...','info');
+  const url=`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}?key=${key}`;
+  try{
+    const res=await fetch(url);
+    const data=await res.json();
+    if(data.spreadsheetId){
+      showToast('✓ Connected to Google Sheets!','success');
+      await ensureSheetHeaders();
+    } else {
+      showToast('✗ '+( data.error?.message||'Connection failed'),'error');
+    }
+  } catch(e){ showToast('✗ Network error','error'); }
+}
+
+/* ════════════════════════════════════
+   LOG
+════════════════════════════════════ */
+let selectedChips={};
+let pendingLogs=JSON.parse(localStorage.getItem('healthai_pending')||'[]');
+let syncedCount=parseInt(localStorage.getItem('healthai_synced_count')||'0');
+let lastSync=localStorage.getItem('healthai_last_sync')||'Never';
+
+function toggleChip(el,type){
+  const key=el.textContent.trim();
+  if(selectedChips[key]){el.classList.remove('selected','selected-bad');delete selectedChips[key];}
+  else{el.classList.add(type==='bad'?'selected-bad':'selected');selectedChips[key]=type;}
+}
+
+async function saveLog(){
+  const items=Object.keys(selectedChips);
+  const miscNote=document.getElementById('miscNote').value.trim();
+  if(!items.length&&!miscNote){showToast('Select at least one item or write a note','error');return;}
+
+  const now=new Date();
+  const date=now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const timeStr=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  const dayName=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()];
+
+  const goods=items.filter(k=>selectedChips[k]==='good');
+  const bads=items.filter(k=>selectedChips[k]==='bad');
+  const exercise=items.filter(k=>['🏃 Cardio walk','💪 Resistance','🧘 Yoga/stretch'].includes(k)).join(', ')||( items.includes('❌ No exercise')?'None':'—');
+  const sleep=items.filter(k=>k.includes('hrs')||k.includes('12:30')).join(', ')||'—';
+  const foodBad=bads.filter(k=>k.includes('dairy')||k.includes('Fried')||k.includes('11 PM')||k.includes('oats')).join(', ')||'None';
+  const foodGood=goods.filter(k=>k.includes('fish')||k.includes('lunch')||k.includes('Omega')||k.includes('water')).join(', ')||'None';
+  const feeling=items.filter(k=>['⚡ Energetic','😐 Average','😴 Fatigued','🤢 Bloated/acidity'].includes(k)).join(', ')||'—';
+
+  // Sheet row: Date, Time, Day, Exercise, Sleep, Food Flags, Food Positives, Feeling, Notes
+  const rowData=[date, timeStr, dayName, exercise, sleep, foodBad, foodGood, feeling, miscNote||''];
+
+  // Update UI
+  const btn=document.getElementById('logSaveBtn');
+  btn.disabled=true; btn.textContent='Syncing...';
+
+  // Try to sync to sheet immediately
+  await ensureSheetHeaders();
+  const result=await appendRowToSheet(rowData);
+
+  let syncStatus, syncClass;
+  if(result.ok){
+    syncStatus='synced'; syncClass='synced';
+    syncedCount++;
+    lastSync=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    localStorage.setItem('healthai_synced_count',syncedCount);
+    localStorage.setItem('healthai_last_sync',lastSync);
+    showToast('✓ Synced to Google Sheets','success');
+    document.getElementById('syncStatusText').textContent='Synced just now';
+  } else if(result.reason==='no_key'){
+    // Queue for later
+    pendingLogs.push({rowData,date,timeStr});
+    localStorage.setItem('healthai_pending',JSON.stringify(pendingLogs));
+    syncStatus='pending'; syncClass='pending';
+    showToast('⚠ Saved locally — add API key to sync','info');
+  } else {
+    pendingLogs.push({rowData,date,timeStr});
+    localStorage.setItem('healthai_pending',JSON.stringify(pendingLogs));
+    syncStatus='failed'; syncClass='failed';
+    showToast('✗ Sync failed — queued for retry','error');
+  }
+
+  // Add to UI log
+  const entry=document.createElement('div'); entry.className='log-entry';
+  const chipsHtml=items.length?`<div class="log-entry-text">${items.join(' · ')}</div>`:'';
+  const noteHtml=miscNote?`<div class="log-entry-note">📝 ${miscNote}</div>`:'';
+  const badge=`<span class="sync-badge ${syncClass}">${syncStatus==='synced'?'✓ Synced':syncStatus==='pending'?'⏳ Pending':'✗ Queued'}</span>`;
+  const tagsHtml=`<div class="log-tags">${goods.map(g=>`<span class="log-tag tag-green">${g}</span>`).join('')}${bads.map(b=>`<span class="log-tag tag-red">${b}</span>`).join('')}${miscNote?'<span class="log-tag tag-blue">📝 Note</span>':''}</div>`;
+  entry.innerHTML=`<div class="log-entry-date">${date} ${badge}</div>${chipsHtml}${noteHtml}${tagsHtml}`;
+  const c=document.getElementById('logEntries'); c.insertBefore(entry,c.firstChild);
+
+  // Build AI summary
+  let summary=`Daily health log — ${date} ${timeStr}:`;
+  if(items.length) summary+=`\nExercise: ${exercise}\nSleep: ${sleep}\nFood violations: ${foodBad}\nFood positives: ${foodGood}\nFeeling: ${feeling}`;
+  if(miscNote) summary+=`\n\nAdditional note: ${miscNote}`;
+  summary+=`\n\nThis has been synced to my Google Sheet. Please give me a brief assessment and one key focus for tomorrow.`;
+
+  // Reset
+  document.querySelectorAll('.log-chip').forEach(c=>c.classList.remove('selected','selected-bad'));
+  selectedChips={};
+  document.getElementById('miscNote').value='';
+  document.getElementById('miscCharCount').textContent='0 / 500';
+  btn.disabled=false; btn.innerHTML='✓ Save &amp; Sync to Google Sheets';
+
+  switchTab('chat',document.querySelectorAll('.tab')[0]);
+  setTimeout(()=>sendChip(summary),400);
+}
+
+async function syncPendingLogs(){
+  if(!pendingLogs.length){showToast('No pending logs to sync','info');return;}
+  const key=getApiKey();
+  if(!key){showToast('Add your API key in Settings first','error');switchTab('settings',document.querySelectorAll('.tab')[4]);return;}
+  showToast(`Syncing ${pendingLogs.length} pending logs...`,'info');
+  await ensureSheetHeaders();
+  let success=0;
+  const remaining=[];
+  for(const log of pendingLogs){
+    const result=await appendRowToSheet(log.rowData);
+    if(result.ok){success++;syncedCount++;}
+    else remaining.push(log);
+  }
+  pendingLogs=remaining;
+  localStorage.setItem('healthai_pending',JSON.stringify(pendingLogs));
+  localStorage.setItem('healthai_synced_count',syncedCount);
+  if(success>0){
+    lastSync=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    localStorage.setItem('healthai_last_sync',lastSync);
+    showToast(`✓ Synced ${success} logs to Google Sheets`,'success');
+  }
+  if(remaining.length) showToast(`${remaining.length} logs still pending`,'error');
+  updateSyncStatus();
+}
+
+function updateSyncStatus(){
+  const grokKey=getGrokKey();
+  const sheetsKey=getApiKey();
+  const grokBadge=document.getElementById("grokBadge");
+  if(grokBadge){grokBadge.textContent=grokKey?"✓ Set":"Not set";grokBadge.className="scard-badge"+(grokKey?" ok":"");}
+  const grokEl=document.getElementById("statusGrokKey");
+  if(grokEl){grokEl.textContent=grokKey?"✓ Connected":"✗ Not set";grokEl.style.color=grokKey?"var(--accent)":"var(--danger)";}
+  const grokInp=document.getElementById("grokKeyInput");
+  if(grokKey&&grokInp&&!grokInp.value)grokInp.value=grokKey.slice(0,6)+"••••••••••••••••";
+  const sheetsBadge=document.getElementById("sheetsBadge");
+  if(sheetsBadge){sheetsBadge.textContent=sheetsKey?"✓ Set":"Not set";sheetsBadge.className="scard-badge"+(sheetsKey?" ok":"");}
+  const apiEl=document.getElementById("statusApiKey");
+  if(apiEl){apiEl.textContent=sheetsKey?"✓ Connected":"✗ Not set";apiEl.style.color=sheetsKey?"var(--accent)":"var(--danger)";}
+  const sheetsInp=document.getElementById("apiKeyInput");
+  if(sheetsKey&&sheetsInp&&!sheetsInp.value)sheetsInp.value=sheetsKey.slice(0,8)+"••••••••••••";
+  const lastEl=document.getElementById("statusLastSync");if(lastEl)lastEl.textContent=lastSync;
+  const rowEl=document.getElementById("statusRowCount");if(rowEl)rowEl.textContent=syncedCount;
+  const pendEl=document.getElementById("statusPending");if(pendEl)pendEl.textContent=pendingLogs.length;
+  const bothSet=grokKey&&sheetsKey;const oneSet=grokKey||sheetsKey;
+  document.getElementById("syncStatusText").textContent=bothSet?"AI + Sheets connected ✓":oneSet?"Partially configured — see ⚙️":"Add API keys in ⚙️ Sync";
+}
+
+/* Char counter */
+document.getElementById('miscNote').addEventListener('input',function(){
+  const len=this.value.length;
+  const counter=document.getElementById('miscCharCount');
+  if(len>500)this.value=this.value.slice(0,500);
+  counter.textContent=`${Math.min(len,500)} / 500`;
+  counter.className='misc-char-count'+(len>400?' warn':'');
+});
+
+/* ════════════════════════════════════
+   ANALYSIS SHORTCUTS
+════════════════════════════════════ */
+function askClaudeAnalysis(){
+  switchTab('chat',document.querySelectorAll('.tab')[0]);
+  setTimeout(()=>sendChip(`Please analyse my health logs from Google Sheets (Sheet ID: ${SHEET_ID}) and give me a detailed health summary with trends, patterns, and recommendations.`),300);
+}
+function askClaudeWeekly(){
+  switchTab('chat',document.querySelectorAll('.tab')[0]);
+  setTimeout(()=>sendChip(`Give me a weekly health summary based on my recent logs. What's improving, what needs attention, and what should be my top priority this week?`),300);
+}
+function askClaudeTrends(){
+  switchTab('chat',document.querySelectorAll('.tab')[0]);
+  setTimeout(()=>sendChip(`Looking at my health logs, show me patterns — which days do I exercise most, when do food violations happen, how is my sleep consistency? What does this suggest?`),300);
+}
+
+/* ════════════════════════════════════
+   NOTIFICATIONS
+════════════════════════════════════ */
+const DEFAULT_REMINDERS=[
+  {id:1,emoji:'🏃',title:'Exercise Time',msg:'40 min workout — cardio or resistance. Most important habit for liver health.',time:'07:15',days:['Mon','Tue','Wed','Thu','Fri','Sat'],enabled:true},
+  {id:2,emoji:'🥗',title:'Eat Breakfast',msg:'Eggs/moong + millet roti + fruit. No dairy. Eat before you leave.',time:'08:00',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],enabled:true},
+  {id:3,emoji:'🥜',title:'Desk Snack',msg:'Walnuts + fruit or makhana. Prevents energy crash.',time:'11:30',days:['Mon','Tue','Wed','Thu','Fri'],enabled:true},
+  {id:4,emoji:'🍽️',title:'Lunch Time',msg:'Rice + dal + grilled protein. No potato, dairy, fried.',time:'13:30',days:['Mon','Tue','Wed','Thu','Fri'],enabled:true},
+  {id:5,emoji:'💊',title:'Supplements',msg:'Omega-3 2g + Curcumin with water. Take now.',time:'17:00',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],enabled:true},
+  {id:6,emoji:'🏠',title:'Home — Light Dinner Only',msg:'Water first. Light dinner only — khichdi, eggs, or soup.',time:'22:00',days:['Mon','Tue','Wed','Thu','Fri'],enabled:true},
+  {id:7,emoji:'🚫',title:'Kitchen Closed',msg:'No more food after this. Liver needs the overnight fast.',time:'22:45',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],enabled:true},
+  {id:8,emoji:'😴',title:'Phone Down — Bed Time',msg:'Put the phone away. 7 hours sleep is non-negotiable for CRP and liver.',time:'23:30',days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],enabled:true},
+];
+let reminders=JSON.parse(localStorage.getItem('healthai_reminders')||'null')||DEFAULT_REMINDERS;
+let nextId=Math.max(...reminders.map(r=>r.id))+1;
+let editingId=null, selectedEmoji='🏃', selectedDays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let alertTimer=null;
+
+function saveRemindersLocal(){localStorage.setItem('healthai_reminders',JSON.stringify(reminders));}
+function formatTime(t){const[h,m]=t.split(':').map(Number);return`${h%12||12}:${m.toString().padStart(2,'0')} ${h>=12?'PM':'AM'}`;}
+
+function renderReminders(){
+  const list=document.getElementById('notifList'); list.innerHTML='';
+  if(!reminders.length){list.innerHTML='<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No reminders. Add one above.</div>';return;}
+  [...reminders].sort((a,b)=>a.time.localeCompare(b.time)).forEach(r=>{
+    const div=document.createElement('div'); div.className='notif-item';
+    div.innerHTML=`<div class="notif-item-emoji">${r.emoji}</div><div class="notif-item-left"><div class="notif-item-title">${r.title}</div><div class="notif-item-time">${formatTime(r.time)}</div><div class="notif-item-days">${r.days.join(' · ')}</div></div><div class="notif-actions"><div class="notif-btn" onclick="openEditModal(${r.id})">✏️</div><div class="notif-btn" onclick="deleteReminder(${r.id})">🗑️</div></div><label class="toggle-switch"><input type="checkbox" ${r.enabled?'checked':''} onchange="toggleReminder(${r.id},this.checked)"><span class="toggle-slider"></span></label>`;
+    list.appendChild(div);
+  });
+}
+function toggleReminder(id,enabled){const r=reminders.find(x=>x.id===id);if(r){r.enabled=enabled;saveRemindersLocal();}}
+function deleteReminder(id){if(confirm('Delete this reminder?')){reminders=reminders.filter(x=>x.id!==id);saveRemindersLocal();renderReminders();}}
+function openAddModal(){editingId=null;document.getElementById('modalTitle').textContent='Add Reminder';document.getElementById('notifTitle').value='';document.getElementById('notifMsg').value='';document.getElementById('notifTime').value='08:00';selectedEmoji='🏃';selectedDays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];refreshModalUI();document.getElementById('modalOverlay').classList.remove('hidden');}
+function openEditModal(id){const r=reminders.find(x=>x.id===id);if(!r)return;editingId=id;document.getElementById('modalTitle').textContent='Edit Reminder';document.getElementById('notifTitle').value=r.title;document.getElementById('notifMsg').value=r.msg;document.getElementById('notifTime').value=r.time;selectedEmoji=r.emoji;selectedDays=[...r.days];refreshModalUI();document.getElementById('modalOverlay').classList.remove('hidden');}
+function refreshModalUI(){document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.toggle('selected',e.textContent===selectedEmoji));document.querySelectorAll('.day-opt').forEach((d,i)=>d.classList.toggle('selected',selectedDays.includes(['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i])));}
+function closeModal(){document.getElementById('modalOverlay').classList.add('hidden');}
+function selectEmoji(el,em){selectedEmoji=em;document.querySelectorAll('.emoji-opt').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+function toggleDay(el,day){if(selectedDays.includes(day)){if(selectedDays.length===1)return;selectedDays=selectedDays.filter(d=>d!==day);el.classList.remove('selected');}else{selectedDays.push(day);el.classList.add('selected');}};
+function saveReminder(){
+  const title=document.getElementById('notifTitle').value.trim();
+  const msg=document.getElementById('notifMsg').value.trim();
+  const time=document.getElementById('notifTime').value;
+  if(!title||!time){showToast('Please enter a title and time','error');return;}
+  if(editingId){const r=reminders.find(x=>x.id===editingId);if(r){r.title=title;r.msg=msg||title;r.time=time;r.emoji=selectedEmoji;r.days=[...selectedDays];}}
+  else reminders.push({id:nextId++,emoji:selectedEmoji,title,msg:msg||title,time,days:[...selectedDays],enabled:true});
+  saveRemindersLocal();renderReminders();closeModal();showToast('✓ Reminder saved','success');
+}
+function showAlert(r){
+  document.getElementById('alertEmoji').textContent=r.emoji;
+  document.getElementById('alertTitle').textContent=r.title;
+  document.getElementById('alertBody').textContent=r.msg;
+  const c=document.getElementById('alertContainer'); c.style.display='block';
+  document.getElementById('alertToast').className='alert-toast';
+  clearTimeout(alertTimer); alertTimer=setTimeout(dismissAlert,10000);
+}
+function dismissAlert(){const t=document.getElementById('alertToast');t.className='alert-toast hiding';setTimeout(()=>{document.getElementById('alertContainer').style.display='none';},400);}
+function checkReminders(){
+  const now=new Date();
+  const ct=`${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+  const today=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()];
+  reminders.forEach(r=>{if(r.enabled&&r.time===ct&&r.days.includes(today))showAlert(r);});
+}
+setInterval(checkReminders,60000);
+function exportToiPhone(){
+  const active=reminders.filter(r=>r.enabled);
+  if(!active.length){showToast('No active reminders','error');return;}
+  const text='Health Reminders:\n\n'+[...active].sort((a,b)=>a.time.localeCompare(b.time)).map(r=>`${r.emoji} ${r.title}\n${formatTime(r.time)} · ${r.days.join(', ')}`).join('\n\n');
+  if(navigator.share) navigator.share({title:'My Health Reminders',text}).catch(()=>{});
+  else alert(text);
+}
+/* INIT */
+document.getElementById('dashDate').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+renderReminders();
+updateSyncStatus();
+</script>
+</body>
+</html>
